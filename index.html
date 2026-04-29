@@ -22,6 +22,7 @@
             height: 100vh;
             margin: 0;
             overflow: hidden;
+            /* Anti-Select Tetap Aktif */
             user-select: none;
             -webkit-user-select: none;
         }
@@ -62,6 +63,9 @@
             color: white;
             text-align: center;
             outline: none;
+            /* Pastikan input bisa menerima fokus */
+            user-select: auto;
+            -webkit-user-select: auto;
         }
 
         input[type="password"]:focus {
@@ -99,14 +103,14 @@
         }
     </style>
 </head>
-<body oncontextmenu="return false" onkeydown="return false">
+<body oncontextmenu="return false">
 
     <div class="login-card">
         <div class="brand-name">Persona Research</div>
         <div class="sub-brand">& Consulting</div>
         
         <div id="error-msg">Akses Ditolak / Device Penuh</div>
-        <input type="password" id="access-code" placeholder="Enter Access Code">
+        <input type="password" id="access-code" placeholder="Masukkan Password">
         <button onclick="verifyAccess()">Buka Modul</button>
 
         <div class="footer-info">
@@ -123,7 +127,6 @@
             target: 'tes-koran.html'
         };
 
-        // Simple Device Tracking logic
         function getDeviceId() {
             let id = localStorage.getItem('prc_dev_id');
             if (!id) {
@@ -138,14 +141,12 @@
             const error = document.getElementById('error-msg');
             const now = new Date();
 
-            // 1. Check Expiration
             if (now > CONFIG.exp) {
                 error.innerText = "Link sudah kedaluwarsa";
                 error.style.display = "block";
                 return;
             }
 
-            // 2. Check Device Limit (Local Simulation)
             let devices = JSON.parse(localStorage.getItem('prc_active_devices') || '[]');
             const currentDev = getDeviceId();
 
@@ -159,7 +160,6 @@
                 localStorage.setItem('prc_active_devices', JSON.stringify(devices));
             }
 
-            // 3. Verify Password
             if (input === CONFIG.p) {
                 window.location.href = CONFIG.target;
             } else {
@@ -168,13 +168,17 @@
             }
         }
 
-        // Anti-Right-Click / F12
+        // Proteksi Keyboard yang lebih selektif (Memperbolehkan input di kolom password)
         document.onkeydown = function(e) {
-            if(event.keyCode == 123) return false;
-            if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) return false;
-            if(e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) return false;
-            if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) return false;
+            // Blokir F12, Ctrl+Shift+I, Ctrl+U (Inspect Element)
+            if(e.keyCode == 123) return false;
+            if(e.ctrlKey && e.shiftKey && (e.keyCode == 'I'.charCodeAt(0) || e.keyCode == 'C'.charCodeAt(0) || e.keyCode == 'J'.charCodeAt(0))) return false;
             if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false;
+            
+            // Izinkan Enter untuk submit
+            if(e.keyCode == 13) {
+                verifyAccess();
+            }
         };
     </script>
 </body>
