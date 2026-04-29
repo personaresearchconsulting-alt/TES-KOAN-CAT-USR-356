@@ -22,7 +22,6 @@
             height: 100vh;
             margin: 0;
             overflow: hidden;
-            /* Anti-Select Tetap Aktif */
             user-select: none;
             -webkit-user-select: none;
         }
@@ -63,7 +62,7 @@
             color: white;
             text-align: center;
             outline: none;
-            /* Pastikan input bisa menerima fokus */
+            /* Mengizinkan interaksi pada kolom input */
             user-select: auto;
             -webkit-user-select: auto;
         }
@@ -168,14 +167,14 @@
             }
         }
 
-        // Proteksi Keyboard yang lebih selektif (Memperbolehkan input di kolom password)
+        // Proteksi selektif agar tetap bisa mengetik password
         document.onkeydown = function(e) {
-            // Blokir F12, Ctrl+Shift+I, Ctrl+U (Inspect Element)
+            // Blokir F12 dan kombinasi kunci teknis lainnya
             if(e.keyCode == 123) return false;
             if(e.ctrlKey && e.shiftKey && (e.keyCode == 'I'.charCodeAt(0) || e.keyCode == 'C'.charCodeAt(0) || e.keyCode == 'J'.charCodeAt(0))) return false;
             if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false;
             
-            // Izinkan Enter untuk submit
+            // Izinkan tombol Enter untuk login
             if(e.keyCode == 13) {
                 verifyAccess();
             }
